@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Ticket Generator Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <div class="panel-top">
+        <h2>E-Ticket Generator Pro</h2>
+      </div>
+
+      <div class="agency-toolbar">
+        <select id="savedAgencySelect">
+          <option value="">-- সেভ করা Agency সিলেক্ট করুন --</option>
+        </select>
+        <button type="button" class="btn-save-agency" id="btnSaveAgency">+ Agency Save করুন</button>
+        <button type="button" class="btn-del-agency" id="btnDeleteAgency">মুছুন</button>
+      </div>
+
+      <div class="seg-preset-bar">
+        <select id="savedSegmentSelect">
+          <option value="">-- সেভ করা Flight Segment সিলেক্ট করুন (0) --</option>
+        </select>
+        <button type="button" class="btn-save-seg" id="btnSaveSegment">+ Segment Save করুন</button>
+        <button type="button" class="btn-upd-seg" id="btnUpdateSegment" disabled>✎ আপডেট</button>
+        <button type="button" class="btn-del-seg" id="btnDeleteSegment">মুছুন</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Agency / Brand Name</label>
+          <input type="text" id="agencyName" value="SKYLINE TRAVELS" />
+        </div>
+        <div>
+          <label>Agency Contact & Address</label>
+          <input type="text" id="agencyContact" value="Gulshan, Dhaka-1212 | +8801700000000 | support@skylinetravels.demo" />
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-top: 12px;">
+        <div>
+          <label>From (Airport Code)</label>
+          <input type="text" id="fromCode" placeholder="DAC" autocomplete="off" />
+        </div>
+        <div>
+          <label>To (Airport Code)</label>
+          <input type="text" id="toCode" placeholder="SYD" autocomplete="off" />
+        </div>
+        <div>
+          <label>Departure Date</label>
+          <input type="date" id="travelDate" />
+        </div>
+        <div>
+          <label>Return Date (Optional)</label>
+          <input type="date" id="returnDate" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnApiSearch">API থেকে ফ্লাইট খুঁজুন</button>
+        <button type="button" class="btn-manual-toggle" id="btnManualToggle">+ Quick Manual Flight</button>
+      </div>
+
+      <div class="manual-box" id="manualBox">
+        <div class="section-bar">
+          <strong>যাওয়ার ফ্লাইট সেগমেন্ট (Outbound Legs)</strong>
+          <button type="button" class="btn-add-leg" id="btnAddOutLeg">+ Connecting Leg (যাওয়া)</button>
+        </div>
+        <div id="outboundLegsContainer"></div>
+
+        <div class="section-bar">
+          <strong>ফিরতি ফ্লাইট সেগমেন্ট (Return Legs — Optional)</strong>
+          <div class="btn-group-sm">
+            <button type="button" class="btn-copy-out" id="btnCopyOutbound">Outbound থেকে কপি করুন</button>
+            <button type="button" class="btn-add-leg" id="btnAddRetLeg">+ Connecting Leg (ফিরতি)</button>
+          </div>
+        </div>
+        <div id="returnLegsContainer"></div>
+
+        <button type="button" class="btn-apply-manual" id="btnApplyManual">সব ফ্লাইট সেগমেন্ট সেট করুন</button>
+      </div>
+
+      <div class="flight-list" id="flightList"></div>
+      <div class="selected-banner" id="selectedBanner"></div>
+
+      <div class="passenger-section" id="passengerSection">
+        <h3>Passenger Details</h3>
+
+        <div class="cust-toolbar">
+          <select id="savedCustomerSelect">
+            <option value="">-- সেভ করা Customer সিলেক্ট করুন (0) --</option>
+          </select>
+          <button type="button" class="btn-manage-cust" id="btnCustManage">ম্যানেজ / মুছুন</button>
+        </div>
+        <div class="cust-manager" id="custManager" style="display:none;">
+          <input type="text" id="custSearch" placeholder="নাম বা পাসপোর্ট দিয়ে খুঁজুন..." autocomplete="off" />
+          <div class="cust-list" id="custList"></div>
+        </div>
+
+        <div id="passengersList">
+          <div class="passenger-row"></div>
+        </div>
+
+        <button type="button" class="btn-add" id="btnAddPassenger">+ আরও যাত্রী যুক্ত করুন</button>
+        <div class="grid-2 issue-meta">
+          <div>
+            <label>Airline PNR (আসল বুকিং থেকে নিজে লিখুন)</label>
+            <input type="text" id="airlinePnr" placeholder="খালি থাকলে ব্ল্যাঙ্ক থাকবে" maxlength="10" autocomplete="off" />
+          </div>
+          <div>
+            <label>Document Status</label>
+            <select id="docStatus">
+              <option value="hold" selected>On Hold / Not Ticketed</option>
+              <option value="itinerary">Itinerary Only</option>
+              <option value="confirmed">Itinerary Confirmed</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-issue" id="btnIssueTicket">প্রফেশনাল ই-টিকিট তৈরি করুন</button>
+      </div>
+
+      <div class="history-panel" id="historyPanel">
+        <div class="history-head">
+          <h3>সেভ করা টিকিট হিস্ট্রি (<span id="savedTicketCount">0</span>)</h3>
+          <div class="history-actions">
+            <button type="button" class="btn-backup" id="btnExportBackup">Backup ডাউনলোড</button>
+            <button type="button" class="btn-restore" id="btnImportBackup">Backup Restore</button>
+            <input type="file" id="importBackupFile" accept=".json" style="display:none;" />
+          </div>
+        </div>
+        <div class="backup-reminder" id="backupReminder" style="display:none;"></div>
+        <div class="history-search">
+          <input type="text" id="historySearchInput" placeholder="Booking Ref, PNR, যাত্রীর নাম বা পাসপোর্ট দিয়ে খুঁজুন..." />
+        </div>
+        <div class="history-list" id="savedTicketsList"></div>
+      </div>
+    </div>
+
+    <div class="ticket-sheet-wrap" id="ticketSheetWrap">
+      <div class="eticket" id="eticketSheet">
+        <div class="et-header">
+          <div class="et-agency-box">
+            <div class="et-agency-name" id="outAgencyName">SKYLINE TRAVELS</div>
+            <div class="et-agency-sub" id="outAgencyContact">Gulshan, Dhaka-1212 | +8801700000000</div>
+          </div>
+          <div class="et-title-box">
+            <div class="et-title" id="outTitle">FLIGHT ITINERARY</div>
+            <div class="et-status st-info" id="outStatus">ITINERARY ONLY</div>
+            <div class="et-ref" id="outBookingRef">BOOKING REF: TFD2026120900001</div>
+          </div>
+        </div>
+
+        <div class="et-section-title">Passenger Details</div>
+        <table class="et-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Passenger Type</th>
+              <th>Passport</th>
+              <th>Airline PNR</th>
+              <th>Ticket Number</th>
+            </tr>
+          </thead>
+          <tbody id="outPassengerRows"></tbody>
+        </table>
+
+        <div class="et-section-title">Flight Details</div>
+        <div id="itineraryBox"></div>
+
+        <div class="et-section-title">Baggage & Meal</div>
+        <div class="info-cards">
+          <div class="info-box"><strong>Hand Baggage</strong>7 Kg hand baggage</div>
+          <div class="info-box"><strong>Checked Baggage</strong>As per flight leg allowance</div>
+          <div class="info-box"><strong>Meal</strong>Meal as per airline</div>
+        </div>
+
+        <div class="et-section-title">গুরুত্বপূর্ণ নির্দেশনা</div>
+        <div class="notes-grid">
+          <div class="note-item"><strong>ফ্লাইটের সময়</strong>যাত্রার আগে এয়ারলাইনের কাছে ছাড়ার সময় ও শিডিউল নিশ্চিত করে নিন।</div>
+          <div class="note-item"><strong>অনলাইন চেক-ইন</strong>এয়ারলাইন চেক-ইন খুললে ওয়েবসাইট থেকে চেক-ইন সম্পন্ন করুন।</div>
+          <div class="note-item"><strong>ব্যাগেজ কাউন্টার</strong>ব্যাগ জমা দিতে যথাসময়ে পৌঁছান; আন্তর্জাতিক ফ্লাইটে কাউন্টার সাধারণত ৬০ মিনিট আগে বন্ধ হয়।</div>
+          <div class="note-item"><strong>সরকারি পরিচয়পত্র</strong>টিকিটে লেখা নামের সঙ্গে মিল রেখে আসল পাসপোর্ট বা পরিচয়পত্র সঙ্গে রাখুন।</div>
+        </div>
+
+        <div class="et-footer">
+          <span id="outFooterNote">Electronic Itinerary</span>
+          <span id="outIssuedDate" class="et-issued" style="display:none;"></span>
+        </div>
+      </div>
+      <button type="button" class="btn-share-pdf" id="btnSharePdf">PDF শেয়ার করুন</button>
+      <p class="pdf-hint" id="pdfShareStatus"></p>
+      <button type="button" class="btn-pdf" id="btnPrintPdf">PDF টিকিট সেভ / প্রিন্ট করুন</button>
+      <p class="pdf-hint">ফোনে: বাটন চাপার পর প্রিন্ট স্ক্রিনে "Save as PDF" বেছে নিন।</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="data/airports.js"></script>
+  <script src="data/airlines.js"></script>
+  <script src="data/aircraft.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/passenger.js"></script>
+  <script src="js/flights.js"></script>
+  <script src="js/ticket.js"></script>
+</body>
+</html>
