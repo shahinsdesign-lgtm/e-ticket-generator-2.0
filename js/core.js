@@ -1,5 +1,5 @@
 /* js/core.js — সেটিং, সহায়ক ফাংশন, টাইম জোন ও তারিখ-সময়ের হিসাব, ভ্যালিডেশন */
-const API_KEY = "এপিআই কী?";
+const API_KEY = "bded5930e45582d5fb57ae642515cc90";
 const KEYS = {
   agencies: "eticket_saved_agencies_final",
   activeAgency: "eticket_active_agency_v1",
